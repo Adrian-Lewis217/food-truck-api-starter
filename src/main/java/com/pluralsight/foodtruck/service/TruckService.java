@@ -34,12 +34,20 @@ public class TruckService {
         return truckRepository.findById(id).orElse(null);
     }
 
-    // The dishes of one truck; with a maxPrice, only the dishes that cost that much or less
     public List<MenuItem> getMenu(int truckId, BigDecimal maxPrice) {
         List<MenuItem> items = menuItemRepository.findByTruckId(truckId);
 
         return items.stream()
-                .filter(item -> maxPrice == null || item.getPrice().compareTo(maxPrice) >= 0)
+                .filter(item -> maxPrice == null || item.getPrice().compareTo(maxPrice) >= 0).toList();
+    }
+
+    public List<Truck> search(String name, String city,String foodType,String description) {
+        List<Truck> trucks = truckRepository.findAll();
+        return trucks.stream()
+                .filter(truck -> name == null || truck.getName().equalsIgnoreCase(name))
+                .filter(truck -> city == null || truck.getCity().equalsIgnoreCase(city))
+                .filter(truck -> foodType == null || truck.getFoodType().equalsIgnoreCase(foodType))
+                .filter(truck -> description == null || truck.getDescription().equalsIgnoreCase(description))
                 .collect(Collectors.toList());
     }
 
@@ -65,7 +73,7 @@ public class TruckService {
         // PUT replaces the truck: copy every field from the request
         existing.setName(truck.getName());
         existing.setCity(truck.getCity());
-        existing.setFoodType(existing.getFoodType());
+        existing.setFoodType(truck.getFoodType());
         existing.setDescription(truck.getDescription());
         return truckRepository.save(existing);
     }

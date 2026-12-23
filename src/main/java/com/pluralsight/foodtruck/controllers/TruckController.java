@@ -2,6 +2,7 @@ package com.pluralsight.foodtruck.controllers;
 
 import com.pluralsight.foodtruck.models.MenuItem;
 import com.pluralsight.foodtruck.models.Truck;
+import com.pluralsight.foodtruck.service.MenuItemService;
 import com.pluralsight.foodtruck.service.TruckService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,15 +27,22 @@ import java.util.List;
 @CrossOrigin
 public class TruckController {
     private final TruckService truckService;
+    private final MenuItemService menuItemService;
 
-    public TruckController(TruckService truckService) {
+    public TruckController(TruckService truckService, MenuItemService menuItemService) {
         this.truckService = truckService;
+        this.menuItemService = menuItemService;
     }
 
     // GET /trucks
     @GetMapping
-    public List<Truck> getAll() {
-        return truckService.getAll();
+    public List<Truck> getAll(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String foodType,
+            @RequestParam(required = false) String description) {
+
+        return truckService.search(name, city, foodType, description);
     }
 
     // GET /trucks/2
