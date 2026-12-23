@@ -1,8 +1,10 @@
 package com.pluralsight.foodtruck.service;
 
 import com.pluralsight.foodtruck.models.MenuItem;
+import com.pluralsight.foodtruck.models.Review;
 import com.pluralsight.foodtruck.models.Truck;
 import com.pluralsight.foodtruck.repository.MenuItemRepository;
+import com.pluralsight.foodtruck.repository.ReviewRepository;
 import com.pluralsight.foodtruck.repository.TruckRepository;
 import org.springframework.stereotype.Service;
 
@@ -15,11 +17,13 @@ import java.util.stream.Collectors;
 public class TruckService {
     private final TruckRepository truckRepository;
     private final MenuItemRepository menuItemRepository;
+    private final ReviewRepository reviewRepository;
 
     // Spring hands over both repositories when it creates the service
-    public TruckService(TruckRepository truckRepository, MenuItemRepository menuItemRepository) {
+    public TruckService(TruckRepository truckRepository, MenuItemRepository menuItemRepository, ReviewRepository reviewRepository) {
         this.truckRepository = truckRepository;
         this.menuItemRepository = menuItemRepository;
+        this.reviewRepository = reviewRepository;
     }
 
     public List<Truck> getAll() {
@@ -37,6 +41,12 @@ public class TruckService {
         return items.stream()
                 .filter(item -> maxPrice == null || item.getPrice().compareTo(maxPrice) >= 0)
                 .collect(Collectors.toList());
+    }
+
+    public List<Review> getReview(int truckId) {
+        List<Review> reviews = reviewRepository.findByTruckId(truckId);
+
+        return reviews;
     }
 
     public Truck create(Truck truck) {
